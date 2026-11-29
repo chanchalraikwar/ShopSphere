@@ -1,0 +1,33 @@
+
+# macOS
+.DS_Store
+
+# Angular
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# .NET
+**/bin/
+**/obj/
+**/TestResults/
+.vs/
+
+# VS Code
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+**/secrets.json
+**/appsettings.Development.json
+**/*.pfx
+**/*.p12
+**/*.key
+
+# Logs
+*.log

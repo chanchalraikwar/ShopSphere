@@ -1,0 +1,420 @@
+
+<div class="home-page">
+
+  <!-- Marketplace announcement -->
+  <div class="announcement-bar">
+    <span>✦</span>
+    Discover something new at ShopSphere
+    <span>✦</span>
+  </div>
+
+  <!-- Editorial Hero -->
+  <section class="hero-section">
+
+    <div class="hero-content">
+      <span class="eyebrow">
+        THE SHOPSPHERE MARKETPLACE
+      </span>
+
+      <h1>
+        Everything you love.
+        <span>All in one place.</span>
+      </h1>
+
+      <p>
+        From everyday essentials to exciting discoveries,
+        find products that make every day better.
+      </p>
+
+      <div class="hero-actions">
+        <a routerLink="/products" class="primary-button">
+          Explore marketplace
+          <span>→</span>
+        </a>
+
+        <a href="#categories" class="secondary-link">
+          Browse categories
+        </a>
+      </div>
+
+      <div class="hero-trust">
+        <span>✓ Quality products</span>
+        <span>✓ Secure checkout</span>
+        <span>✓ Easy ordering</span>
+      </div>
+    </div>
+
+    <!-- Product photography collage -->
+    <div class="hero-visual">
+
+      <div class="hero-orbit"></div>
+
+      @if (heroProducts().length > 0) {
+
+        @for (product of heroProducts(); track product.id; let i = $index) {
+
+          <a
+            [routerLink]="['/products', product.id]"
+            class="hero-product"
+            [class.hero-product-main]="i === 0"
+            [class.hero-product-top]="i === 1"
+            [class.hero-product-bottom]="i === 2">
+
+            <img
+              [src]="product.imageUrl"
+              [alt]="product.name"
+              (error)="onImageError($event)" />
+
+          </a>
+
+        }
+
+      } @else {
+
+        <div class="hero-placeholder">
+          <span>✦</span>
+          <strong>S</strong>
+          <small>SHOP SMARTER</small>
+        </div>
+
+      }
+
+      <div class="hero-floating-label">
+        <span>✦</span>
+        <div>
+          <strong>Discover more</strong>
+          <small>Your next favourite awaits</small>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Shopping benefits -->
+  <section class="benefits-strip">
+
+    <div class="benefit-item">
+      <span class="benefit-icon">◇</span>
+      <div>
+        <strong>Quality selection</strong>
+        <small>Products you'll love</small>
+      </div>
+    </div>
+
+    <div class="benefit-item">
+      <span class="benefit-icon">♧</span>
+      <div>
+        <strong>Secure shopping</strong>
+        <small>Protected checkout</small>
+      </div>
+    </div>
+
+    <div class="benefit-item">
+      <span class="benefit-icon">↗</span>
+      <div>
+        <strong>Easy ordering</strong>
+        <small>Simple shopping journey</small>
+      </div>
+    </div>
+
+    <div class="benefit-item">
+      <span class="benefit-icon">♡</span>
+      <div>
+        <strong>Customer first</strong>
+        <small>Shopping made simple</small>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Categories -->
+  <section class="section categories-section" id="categories">
+
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">EXPLORE SHOPSPHERE</span>
+        <h2>Shop by category</h2>
+        <p>Find exactly what you're looking for.</p>
+      </div>
+
+      <a routerLink="/products" class="text-link">
+        View all products →
+      </a>
+    </div>
+
+    <div class="category-grid">
+
+      @for (category of categories(); track category; let i = $index) {
+
+        <button
+          type="button"
+          class="category-card"
+          [class.category-one]="i === 0"
+          [class.category-two]="i === 1"
+          [class.category-three]="i === 2"
+          [class.category-four]="i === 3"
+          (click)="selectCategory(category); searchProducts()">
+
+          <span class="category-icon">
+            {{ getCategoryIcon(category) }}
+          </span>
+
+          <div>
+            <strong>{{ category }}</strong>
+            <small>Explore collection</small>
+          </div>
+
+          <span class="category-arrow">↗</span>
+
+        </button>
+
+      }
+
+      @if (categories().length === 0 && !loading()) {
+        <p>No categories available yet.</p>
+      }
+
+    </div>
+
+  </section>
+
+  <!-- Featured marketplace collection -->
+  <section class="section featured-section" id="featured">
+
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">HANDPICKED FOR YOU</span>
+        <h2>Discover our products</h2>
+        <p>Explore our collection and find your next favourite.</p>
+      </div>
+
+      <a routerLink="/products" class="text-link">
+        View all products →
+      </a>
+    </div>
+
+    <!-- Search -->
+    <form class="marketplace-search" (ngSubmit)="searchProducts()">
+
+      <span class="search-icon">⌕</span>
+
+      <input
+        type="search"
+        name="search"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+        placeholder="What are you looking for today?"
+        aria-label="Search ShopSphere products" />
+
+      <button type="submit">
+        Search
+      </button>
+
+    </form>
+
+    <!-- Category filter -->
+    <div class="category-filters">
+
+      <button
+        type="button"
+        [class.active]="selectedCategory() === 'All'"
+        (click)="selectCategory('All')">
+        All products
+      </button>
+
+      @for (category of categories(); track category) {
+        <button
+          type="button"
+          [class.active]="selectedCategory() === category"
+          (click)="selectCategory(category)">
+          {{ category }}
+        </button>
+      }
+
+    </div>
+
+    <!-- Loading -->
+    @if (loading()) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Discovering products for you...</p>
+      </div>
+    }
+
+    <!-- Error -->
+    @if (errorMessage()) {
+      <div class="empty-state">
+        <span>!</span>
+        <h3>Something went wrong</h3>
+        <p>{{ errorMessage() }}</p>
+
+        <button type="button" (click)="loadProducts()">
+          Try again
+        </button>
+      </div>
+    }
+
+    <!-- Products -->
+    @if (!loading() && !errorMessage()) {
+
+      @if (visibleProducts().length > 0) {
+
+        <div class="product-grid">
+
+          @for (product of visibleProducts(); track product.id) {
+
+            <article class="product-card">
+
+              <a
+                [routerLink]="['/products', product.id]"
+                class="product-image">
+
+                <img
+                  [src]="product.imageUrl"
+                  [alt]="product.name"
+                  loading="lazy"
+                  (error)="onImageError($event)" />
+
+                @if (product.stockQuantity <= 0) {
+                  <span class="stock-badge sold-out">
+                    Sold out
+                  </span>
+                } @else if (product.stockQuantity <= 5) {
+                  <span class="stock-badge low-stock">
+                    Low stock
+                  </span>
+                } @else {
+                  <span class="stock-badge">
+                    Available
+                  </span>
+                }
+
+              </a>
+
+              <div class="product-info">
+
+                <span class="product-category">
+                  {{ product.category }}
+                </span>
+
+                <a
+                  [routerLink]="['/products', product.id]"
+                  class="product-name">
+                  {{ product.name }}
+                </a>
+
+                <p class="product-description">
+                  {{ product.description }}
+                </p>
+
+                <div class="product-card-footer">
+
+                  <strong class="product-price">
+                    {{ product.price | currency:'CAD':'symbol-narrow' }}
+                  </strong>
+
+                  <button
+                    type="button"
+                    class="add-button"
+                    [disabled]="product.stockQuantity <= 0"
+                    [attr.aria-label]="'Add ' + product.name + ' to cart'"
+                    (click)="addToCart(product)">
+                    +
+                  </button>
+
+                </div>
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <div class="empty-state">
+          <span>⌕</span>
+          <h3>No products found</h3>
+          <p>Try a different category or search term.</p>
+
+          <button
+            type="button"
+            (click)="searchTerm.set(''); loadProducts()">
+            Show all products
+          </button>
+        </div>
+
+      }
+
+    }
+
+  </section>
+
+  <!-- Promotional banner -->
+  <section class="promo-section">
+
+    <div class="promo-content">
+      <span class="eyebrow">YOUR SHOPPING JOURNEY STARTS HERE</span>
+
+      <h2>
+        Good finds.
+        <span>Great experiences.</span>
+      </h2>
+
+      <p>
+        Discover your next favourite product in the ShopSphere collection.
+      </p>
+
+      <a routerLink="/products" class="promo-button">
+        Start shopping →
+      </a>
+    </div>
+
+    <div class="promo-art">
+      <div class="promo-circle">
+        <span>✦</span>
+        <strong>S</strong>
+        <small>SHOPSPHERE</small>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Footer call to action -->
+  <section class="newsletter-section">
+
+    <div>
+      <span class="eyebrow">STAY IN THE LOOP</span>
+      <h2>Something exciting is always around the corner.</h2>
+      <p>
+        Keep exploring ShopSphere for your next great find.
+      </p>
+    </div>
+
+    <a routerLink="/products" class="newsletter-button">
+      Explore products →
+    </a>
+
+  </section>
+
+  <!-- Cart notification -->
+  @if (notification()) {
+    <div class="cart-notification" role="status">
+      <span>✓</span>
+      <p>{{ notification() }}</p>
+
+      <a routerLink="/cart">View cart</a>
+
+      <button
+        type="button"
+        aria-label="Dismiss notification"
+        (click)="dismissNotification()">
+        ×
+      </button>
+    </div>
+  }
+
+</div>
